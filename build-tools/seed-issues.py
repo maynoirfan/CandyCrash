@@ -11,14 +11,10 @@ def api(path, **fields):
     cmd = ['gh', 'api', repo + path]
     if fields:
         cmd.extend(['--method', 'POST', '--input', '-'])
-    else:
-        cmd.extend(['--paginate', '--slurp'])
-    result = json.loads(subprocess.check_output(cmd, input=json.dumps(fields) if fields else None, text=True))
-    if fields:
-        return result
-    if not path:
-        return result[0]
-    return [item for page in result for item in page]
+    elif path:
+        cmd.extend(['--paginate', '--jq', '.[] | @json'])
+        return [json.loads(line) for line in subprocess.check_output(cmd, text=True).splitlines()]
+    return json.loads(subprocess.check_output(cmd, input=json.dumps(fields) if fields else None, text=True))
 
 
 def rows(file):
