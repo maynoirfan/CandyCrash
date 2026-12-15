@@ -10,6 +10,7 @@ const WORLDS = ["Sugar Garden","Jelly Lagoon","Chocolate Canyon","Frosting Peaks
 const COLORS = ["red","blue","yellow","purple","green","orange"]
 const SPECIAL = {"row":"↔","col":"↕","spark":"★","burst":"✹","rainbow":"✿","":""}
 const STOCK = ["Hammer","Swap","Shuffle","Rocket","Rainbow"]
+const PUFF = preload("res://assets/puff.svg")
 var font = preload("res://ui/title.ttf")
 var storage = preload("res://ui/save.gd").new()
 var audio = preload("res://ui/sound.gd").new()
@@ -103,16 +104,37 @@ func _process(dt):
 	if not particles.is_empty():
 		particles=particles.filter(func(p): return p[2]>0)
 		queue_redraw()
-	if d.motion and (screen=="home" or busy): queue_redraw()
+	if d.motion and (screen in ["home","map"] or busy): queue_redraw()
+
+func puff(x: float, y: float, size: float) -> void:
+	var t: float = phase if d.motion else 0.0
+	draw_set_transform(Vector2(x,y+6*sin(t*2.4)),sin(t*1.7)*0.08)
+	draw_texture_rect(PUFF,Rect2(-size/2,-size*0.46,size,size*0.92),false)
+	draw_set_transform(Vector2.ZERO)
+
+func draw_goal(y: int, size: int) -> void:
+	var text: String = goal()
+	var offset := 26 if level.objective=="collect" else 0
+	var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	while width+2*offset>556 and size>16:
+		size-=1
+		width=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	if offset:
+		candy(int(level.color),360-width/2,y,42)
+	label(text,360+offset,y,size,INK)
 
 func _draw():
 	buttons.clear()
-	draw_texture_rect(worlds[world],Rect2(0,0,720,1280),false)
+	var pan := 0.0
+	if d.motion and screen in ["home","map"]:
+		pan = 10*sin(phase*0.52)
+	draw_texture_rect(worlds[world],Rect2(-10+pan,-18,740,1316),false)
 	match screen:
 		"home":
 			var drift=sin(phase*2)*9 if d.motion else 0.0
-			for i in 5:
-				candy(i,132+i*114,210+abs(2-i)*26+drift,112)
+			puff(360,171,218)
+			for i in 4:
+				candy([0,1,2,4][i],[90,194,526,630][i],207+abs(1.5-i)*31+drift,106)
 			label("Candy",360,365+drift,132,WHITE,28)
 			label("Crash",360,497+drift,142,GOLD,28)
 			btn("Play",715,"map",360,400,PINK,110,48)
@@ -120,6 +142,7 @@ func _draw():
 			btn("How to play",983,"help",360,400,PLUM)
 			btn("Settings",1098,"settings",360,400,PLUM)
 		"map":
+			puff(584,277,132)
 			label(WORLDS[world],360,105,51,WHITE,14)
 			label("WORLD  %d  /  5"%(world+1),360,176,24,GOLD,8)
 			var last=Vector2.ZERO
@@ -140,7 +163,7 @@ func _draw():
 		"preview":
 			card(180,901)
 			label("Level %d"%number,360,275,62)
-			label(goal(),360,374,28,PINK)
+			draw_goal(374,28)
 			label(terrain_tip(),360,415,21,MINT)
 			label("%d moves   •   Best %d"%[level.moves,d.scores.get(str(number),0)],360,455,26)
 			label("Start with a boost",360,570,27)
@@ -189,7 +212,7 @@ func board():
 	label("Level %d"%number,150,112,34)
 	label("%d moves"%game.moves,423,112,33,PINK)
 	btn("Ⅱ",111,"pause",627,84,PLUM,68)
-	label(goal(),360,177,26)
+	draw_goal(177,26)
 	box(Rect2(68,214,584,22),Color("e4d5ee"),11)
 	var pct=clampf(float(game.progress)/level.target,0,1)
 	if pct>0: box(Rect2(68,214,584*pct,22),MINT,11)
@@ -247,7 +270,7 @@ func dialog():
 		label("%d points"%game.score,360,611,41)
 		btn("Next level" if number<50 else "All worlds complete",760,"next" if number<50 else "map")
 	else:
-		label(goal(),360,477,30)
+		draw_goal(477,30)
 		label("%d / %d"%[game.progress,level.target],360,555,40)
 		if screen=="pause": btn("Resume",677,"resume")
 		elif ads.available("moves"): btn("Watch ad  +5 moves",677,"admoves")

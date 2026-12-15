@@ -49,6 +49,31 @@ jobs:
           name: test-ads-debug
           path: dist/CandyCrash.apk
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-project
+          path: dist/CandyCrash-Studio.zip
+          if-no-files-found: error
+          retention-days: 7
+  emulator:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-debug
+      - run: |
+          sudo setfacl -m u:"$USER":rw /dev/kvm
+          build-tools/emulator.sh CandyCrash.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-evidence
+          path: evidence
+          retention-days: 7
   preview:
     if: github.event_name == 'push' && github.ref_type == 'tag' && endsWith(github.ref, '-preview')
     needs: test
@@ -65,16 +90,19 @@ jobs:
         with:
           name: test-ads-debug
           path: ads
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-project
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mv offline/CandyCrash.apk CandyCrash-debug.apk
           mv ads/CandyCrash.apk CandyCrash-test-ads.apk
-          sha256sum CandyCrash-*.apk > SHA256SUMS
+          sha256sum CandyCrash-*.apk CandyCrash-Studio.zip > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
             --title "Candy Crash Android preview $GITHUB_REF_NAME" \
             --notes "Choose CandyCrash-debug.apk for offline play or CandyCrash-test-ads.apk for Google test ads. Both are debug builds with the same package ID. Physical device testing remains pending." \
-            CandyCrash-debug.apk CandyCrash-test-ads.apk SHA256SUMS
+            CandyCrash-debug.apk CandyCrash-test-ads.apk CandyCrash-Studio.zip SHA256SUMS
   release:
     if: inputs.release && startsWith(github.ref, 'refs/tags/v')
     needs: test

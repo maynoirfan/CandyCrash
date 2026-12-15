@@ -23,12 +23,13 @@ func _initialize() -> void:
 	for id in range(1, 51):
 		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%02d.json" % id))
 		if balance:
-			benchmark(config)
+			if not benchmark(config):
+				failed.append(id)
 			continue
 		if record:
 			wins[str(id)] = solve(config)
 		var game := Board.new(config, config.seed)
-		var valid := true
+		var valid := lanes_valid(game)
 		for pair in wins.get(str(id), []):
 			if not game.swap(pair[0], pair[1]):
 				valid = false
@@ -38,7 +39,7 @@ func _initialize() -> void:
 		elif record:
 			print("%02d: %d/%d moves, %d points" % [id, config.moves - game.moves, config.moves, game.score])
 	if failed:
-		printerr("Missing or invalid wins: ", failed)
+		printerr("Invalid benchmark states: " if balance else "Missing or invalid wins: ", failed)
 		quit(1)
 		return
 	if record:
@@ -89,19 +90,61 @@ func solve(config: Dictionary) -> Array:
 	return []
 
 # Baseline difficulty proxy: random legal swaps on the published starting board.
-func benchmark(config: Dictionary) -> void:
+func benchmark(config: Dictionary) -> bool:
 	var random := RandomNumberGenerator.new()
 	random.seed = config.seed
 	var victories := 0
+	var blocked_by_score := 0
+	var peak_chocolate := 0
 	for run in 10:
 		var game := Board.new(config, config.seed)
+		var waiting := false
 		while game.moves > 0 and not game.won():
 			var choices := game.legal_moves()
 			if choices.is_empty():
-				break
+				return false
 			var pair := choices[random.randi_range(0, choices.size()-1)]
+			if game.blocked(pair.x) or game.blocked(pair.y):
+				return false
+			var old_delivery: int = game.delivery
+			var old_locks: Array = game.locks.duplicate()
 			if not game.swap(pair.x, pair.y):
-				break
+				return false
+			if game.chocolate.size() > 8 or game.delivery < old_delivery:
+				return false
+			for lock in game.locks:
+				if not old_locks.has(lock):
+					return false
+			for i in game.holes:
+				if game.cells[i] != -1:
+					return false
+			if game.delivery >= 0 and game.delivery != config.delivery + 8 * game.progress:
+				return false
+			peak_chocolate = maxi(peak_chocolate, game.chocolate.size())
+			if game.progress >= config.target and game.score < game.score_goal:
+				waiting = true
 		if game.won():
 			victories += 1
-	print("%02d: %d/10 random wins" % [config.id, victories])
+		if waiting:
+			blocked_by_score += 1
+	print("%02d: %d/10 random wins, %d delayed by score, peak chocolate %d" % [
+		config.id, victories, blocked_by_score, peak_chocolate])
+	return true
+
+# Lanes must partition all playable slots and descend through the portal pair.
+func lanes_valid(game: Board) -> bool:
+	var seen := {}
+	for col in 8:
+		var last_row := 8
+		for index in game.lanes[col]:
+			var row := int(index) >> 3
+			if seen.has(index) or index in game.holes or row >= last_row:
+				return false
+			var expected: int = col
+			if row < 4 and col in game.portals:
+				expected = game.portals[0] + game.portals[1] - col
+			if index % 8 != expected:
+				return false
+			last_row = row
+			seen[index] = true
+	return seen.size() + game.holes.size() == 64

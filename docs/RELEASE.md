@@ -6,7 +6,7 @@ From the repository root run one of the following commands.
 
 - `build-tools/android.sh offline` builds the debug APK without native ads.
 - `build-tools/android.sh ads` uses Gradle and the native bridge with Google test IDs.
-- `build-tools/android.sh studio` creates the Gradle project for inspection and debugging in Android Studio. Open the printed android/build path. Modify tracked sources and rerun to regenerate.
+- `build-tools/android.sh studio` creates the Gradle project for inspection and debugging in Android Studio. Extract dist/CandyCrash-Studio.zip and open its CandyCrash folder. Modify tracked sources and rerun to regenerate.
 - `adb install -r dist/CandyCrash.apk` installs the latest debug build on a connected test device.
 
 Each invocation prints a fresh temporary directory. Remove it after finishing the session. Keep the same debug signing key for upgrade testing.

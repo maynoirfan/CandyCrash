@@ -1,5 +1,6 @@
 # Candy Crash
 
+[Android Studio import and testing guide](docs/ANDROID_STUDIO.md) · [Android downloads](https://github.com/maynoirfan/CandyCrash/releases)
 An original portrait match-3 game for Android with 50 deterministic puzzles across five candy worlds. Swap adjacent sweets, break ice and earn stars. Optional rewarded ads require the Android plugin build.
 
 Open project.godot in Godot 4.7.2 and press F5. On desktop use a mouse. On Android tap two neighbors or swipe. The game saves locally. Start with [testing](docs/TESTING.md) or [Android export](docs/RELEASE.md).

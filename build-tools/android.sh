@@ -47,13 +47,13 @@ if [[ ${1:-offline} != offline ]]; then
   python3 plugin/install.py "${params[@]}"
 fi
 godot --headless --import
-if [[ ${1:-offline} == studio ]]; then
-  echo "Open $stage/android/build in Android Studio"
-  exit
-fi
 godot --headless --export-"$mode" Android "$out/CandyCrash.$ext"
 test -s "$out/CandyCrash.$ext"
 if [[ $ext == apk ]]; then
   unzip -Z1 "$out/CandyCrash.apk" > package-files.txt
   test "$(grep -Ec "^assets/data/levels/[0-9]{2}.json$" package-files.txt)" = 50
+fi
+if [[ ${1:-offline} == studio || ${1:-offline} == ads ]]; then
+  python3 build-tools/studio.py android/build "$out/CandyCrash-Studio.zip"
+  echo "Extract $out/CandyCrash-Studio.zip and open CandyCrash in Android Studio"
 fi
