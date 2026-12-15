@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<linearGradient id="sky" x2=".2" y2="1"><stop stop-color="#311869"/><stop offset="1" stop-color="#9959c8"/></linearGradient>
+<path id="star" d="M0 -24 Q1 0 20 0 Q0 1 0 24 Q-1 0 -20 0 Q0 -1 0 -24" fill="#ffe579"/>
+</defs>
+<rect width="1024" height="500" fill="url(#sky)"/>
+<circle cx="752" cy="241" r="306" fill="#fec0fc" opacity=".09"/>
+<circle cx="752" cy="241" r="236" fill="#fec0fc" opacity=".12"/>
+<path fill="#c57def" d="M0 429 Q240 361 480 443 T1024 373 V500 H0Z"/>
+<path fill="#f7c4f4" d="M0 486 Q300 405 471 482 Q730 380 1024 417 V500 H0Z"/>
+<g font-family="DejaVu Sans" font-weight="bold" font-size="132" stroke="#321654" stroke-width="22" stroke-linejoin="round" paint-order="stroke fill">
+<text x="81" y="206" fill="white">Candy</text>
+<text x="110" y="351" fill="#ffcf4b">Crash</text>
+</g>
+<image xlink:href="../../assets/puff.svg" x="563" y="67" width="374" height="346"/>
+<image xlink:href="../../assets/0.svg" x="534" y="312" width="111" height="111"/>
+<image xlink:href="../../assets/1.svg" x="829" y="305" width="128" height="128"/>
+<image xlink:href="../../assets/4.svg" x="534" y="28" width="91" height="91"/>
+<use xlink:href="#star" x="87" y="75"/><use xlink:href="#star" x="899" y="99"/><use xlink:href="#star" x="566" y="226"/><use xlink:href="#star" x="319" y="403"/>
+</svg>
