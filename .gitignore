@@ -1,0 +1,17 @@
+.godot/
+.gradle/
+.idea/
+local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+*.apks
+.env*
+*.p12
+*.pem
+android/build/
+**/build/
+__pycache__/
+.DS_Store
+dist/
