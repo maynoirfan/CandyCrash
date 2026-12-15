@@ -16,6 +16,7 @@ func run():
 		quit(1)
 		return
 	var g = load("res://ui/main.tscn").instantiate()
+	g.storage.data.music = false
 	root.add_child(g)
 	g.audio.music.stop()
 	g.d.motion = false
